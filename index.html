@@ -43,17 +43,193 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
 <section class="scan-wrap" id="scanView"><div class="scan-card"><h2>您查询的报告真实有效</h2><p class="sub">请核对以下信息</p><table class="info"><tr><td>报告编号</td><td id="viewNo"></td></tr><tr><td>估价委托人</td><td id="viewClient"></td></tr><tr><td>项目名称</td><td id="viewProject"></td></tr><tr><td>估价师</td><td id="viewAppraisers"></td></tr><tr><td>出具日期</td><td id="viewDate"></td></tr></table></div></section>
 <div class="notice" id="publicNotice"><b>公开访问提示：</b>本系统为 GitHub Pages 纯静态版，不使用数据库或后台服务。报告信息会编码在二维码网址中，任何获得该网址或二维码的人都可以查看信息。请勿填写身份证号、联系方式、未公开客户资料等敏感信息。</div><footer class="footer" id="footerText">报告二维码生成与查询系统 · GitHub Pages 静态版</footer>
 <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script><script>
-(()=>{const $=id=>document.getElementById(id);let qr=null,currentUrl='';
-function encodePayload(str){const bytes=new TextEncoder().encode(str);let binary='';for(const b of bytes)binary+=String.fromCharCode(b);return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function decodePayload(str){const n=str.replace(/-/g,'+').replace(/_/g,'/'),p=n+'='.repeat((4-n.length%4)%4),binary=atob(p),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
-function readForm(){return{no:$('reportNo').value.trim(),client:$('client').value.trim(),project:$('project').value.trim(),appraisers:$('appraisers').value.trim(),date:$('date').value}}
-function makeLink(d){const fields=['v2',d.no,d.client,d.project,d.appraisers||'',d.date].map(v=>encodeURIComponent(String(v??'')));return location.origin+location.pathname+'?r='+encodeURIComponent(fields.join('~'))}
-function generate(){const d=readForm();if(!d.no||!d.client||!d.project||!d.date){$('status').textContent='请填写报告编号、委托人、项目名称和报告出具日期后再生成二维码。';return}if(typeof QRCodeStyling==='undefined'){$('status').textContent='二维码组件暂时无法加载，请检查网络连接后刷新网页。';return}currentUrl=makeLink(d);$('url').textContent=currentUrl;$('qrcode').innerHTML='';qr=new QRCodeStyling({width:1024,height:1024,type:'canvas',data:currentUrl,margin:48,qrOptions:{errorCorrectionLevel:'L'},dotsOptions:{color:'#1d2b50',type:'square'},cornersSquareOptions:{color:'#1d2b50',type:'square'},cornersDotOptions:{color:'#1d2b50',type:'square'},backgroundOptions:{color:'rgba(255,255,255,0)'}});qr.append($('qrcode'));$('downloadBtn').disabled=false;$('copyBtn').disabled=false;$('status').textContent='二维码已生成。下载的 PNG 为 1024 × 1024 像素，背景透明。建议先用微信测试扫码，再正式使用。'}
-function showReport(d){document.body.classList.add('scan-view');$('viewNo').textContent=d.no||'—';$('viewClient').textContent=d.client||'—';$('viewProject').textContent=d.project||'—';$('viewAppraisers').textContent=d.appraisers||'—';$('viewDate').textContent=d.date||'—';$('topSubtitle').textContent='报告真伪查询（请确认以下信息与您收到的报告一致）';$('footerText').textContent='本页面为信息展示模拟页'}
-function parseReportPayload(raw){if(!raw)return null;if(raw.startsWith('v2~')){const a=raw.split('~').slice(1).map(v=>decodeURIComponent(v));return{no:a[0]||'',client:a[1]||'',project:a[2]||'',appraisers:a[3]||'',date:a[4]||''}}const d=JSON.parse(decodePayload(raw));return d&&typeof d==='object'?d:null}
-function loadReport(){try{const query=new URLSearchParams(location.search).get('r');const hashMatch=location.hash.match(/^#r=(.+)$/);const raw=query|| (hashMatch?hashMatch[1]:'');const d=parseReportPayload(raw);if(!d||!d.no||!d.client||!d.project)return false;showReport(d);return true}catch(e){return false}}}else{d=JSON.parse(decodePayload(m[1]))}if(!d||typeof d!=='object'||!d.no||!d.client||!d.project)return false;showReport(d);return true}catch(e){return false}}
-$('makeBtn').addEventListener('click',generate);$('resetBtn').addEventListener('click',()=>{['reportNo','client','project','appraisers','date'].forEach(id=>$(id).value='');$('qrcode').innerHTML='<span class="hint">填写报告信息后，点击“生成二维码”</span>';$('url').textContent='生成后显示报告查询网址';$('downloadBtn').disabled=true;$('copyBtn').disabled=true;qr=null;currentUrl='';$('status').textContent='已清空，可以填写下一份报告。'});
-$('downloadBtn').addEventListener('click',()=>{if(!qr)return;const id=$('reportNo').value.trim().replace(/[\\/:*?"<>|]/g,'_').slice(0,50)||'report';qr.download({name:'报告二维码_'+id+'_透明背景',extension:'png'})});
-$('copyBtn').addEventListener('click',async()=>{if(!currentUrl)return;try{await navigator.clipboard.writeText(currentUrl);$('status').textContent='报告查询网址已复制，可以发送给查询人。'}catch(e){$('status').textContent='浏览器未允许自动复制，请手动复制上方显示的网址。'}});
-if(!loadReport()&&location.hash)history.replaceState(null,'',location.pathname+location.search);
-})();</script></body></html>
+(()=> {
+  const $ = id => document.getElementById(id);
+  let qr = null;
+  let currentUrl = '';
+
+  function encodePayload(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = '';
+    for (const b of bytes) binary += String.fromCharCode(b);
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function decodePayload(str) {
+    const normalized = str.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  function readForm() {
+    return {
+      no: $('reportNo').value.trim(),
+      client: $('client').value.trim(),
+      project: $('project').value.trim(),
+      appraisers: $('appraisers').value.trim(),
+      date: $('date').value
+    };
+  }
+
+  // v3 使用紧凑数组 JSON + Base64URL，避免中文被转成大量 %E 字符。
+  // URL 放在查询参数中，微信扫码打开后可稳定读取。
+  function makeLink(d) {
+    const compact = JSON.stringify([
+      d.no,
+      d.client,
+      d.project,
+      d.appraisers || '',
+      d.date
+    ]);
+    return location.origin + location.pathname + '?r=v3.' + encodePayload(compact);
+  }
+
+  function generate() {
+    const d = readForm();
+    if (!d.no || !d.client || !d.project || !d.date) {
+      $('status').textContent = '请填写报告编号、委托人、项目名称和报告出具日期后再生成二维码。';
+      return;
+    }
+    if (typeof QRCodeStyling === 'undefined') {
+      $('status').textContent = '二维码组件暂时无法加载，请检查网络连接后刷新网页。';
+      return;
+    }
+
+    try {
+      currentUrl = makeLink(d);
+      $('url').textContent = currentUrl;
+      $('qrcode').innerHTML = '';
+      qr = new QRCodeStyling({
+        width: 1024,
+        height: 1024,
+        type: 'canvas',
+        data: currentUrl,
+        margin: 64,
+        qrOptions: { errorCorrectionLevel: 'L' },
+        dotsOptions: { color: '#1d2b50', type: 'square' },
+        cornersSquareOptions: { color: '#1d2b50', type: 'square' },
+        cornersDotOptions: { color: '#1d2b50', type: 'square' },
+        backgroundOptions: { color: 'rgba(255,255,255,0)' }
+      });
+      qr.append($('qrcode'));
+      $('downloadBtn').disabled = false;
+      $('copyBtn').disabled = false;
+      $('status').textContent = '二维码已生成。已采用精简数据编码以减少点阵，PNG 为 1024 × 1024 像素、透明背景。请先用微信测试扫码。';
+    } catch (err) {
+      qr = null;
+      $('downloadBtn').disabled = true;
+      $('copyBtn').disabled = true;
+      $('status').textContent = '二维码生成失败，请刷新页面重试；如果仍失败，请检查网络或报告信息长度。';
+      console.error('QR generation error:', err);
+    }
+  }
+
+  function showReport(d) {
+    document.body.classList.add('scan-view');
+    $('viewNo').textContent = d.no || '—';
+    $('viewClient').textContent = d.client || '—';
+    $('viewProject').textContent = d.project || '—';
+    $('viewAppraisers').textContent = d.appraisers || '—';
+    $('viewDate').textContent = d.date || '—';
+    $('topSubtitle').textContent = '报告真伪查询（请确认以下信息与您收到的报告一致）';
+    $('footerText').textContent = '本页面为信息展示模拟页';
+  }
+
+  function parseReportPayload(raw) {
+    if (!raw) return null;
+
+    // v3：紧凑数组格式 [报告编号, 委托人, 项目名称, 估价师, 日期]
+    if (raw.startsWith('v3.')) {
+      const values = JSON.parse(decodePayload(raw.slice(3)));
+      if (!Array.isArray(values)) return null;
+      return {
+        no: values[0] || '',
+        client: values[1] || '',
+        project: values[2] || '',
+        appraisers: values[3] || '',
+        date: values[4] || ''
+      };
+    }
+
+    // 兼容上一版 v2 查询参数格式。
+    if (raw.startsWith('v2~')) {
+      const a = raw.split('~').slice(1).map(v => {
+        try { return decodeURIComponent(v); } catch (_) { return v; }
+      });
+      return {
+        no: a[0] || '',
+        client: a[1] || '',
+        project: a[2] || '',
+        appraisers: a[3] || '',
+        date: a[4] || ''
+      };
+    }
+
+    // 兼容最初版本的 #r=Base64(JSON) 二维码。
+    const d = JSON.parse(decodePayload(raw));
+    return d && typeof d === 'object' ? d : null;
+  }
+
+  function getReportToken() {
+    // 不依赖 URLSearchParams，兼容部分微信内置浏览器。
+    const queryMatch = location.search.match(/[?&]r=([^&]*)/);
+    if (queryMatch) {
+      try { return decodeURIComponent(queryMatch[1].replace(/\+/g, '%20')); }
+      catch (_) { return queryMatch[1]; }
+    }
+
+    const hashMatch = location.hash.match(/^#r=(.+)$/);
+    if (hashMatch) {
+      try { return decodeURIComponent(hashMatch[1]); }
+      catch (_) { return hashMatch[1]; }
+    }
+    return '';
+  }
+
+  function loadReport() {
+    try {
+      const raw = getReportToken();
+      const d = parseReportPayload(raw);
+      if (!d || !d.no || !d.client || !d.project) return false;
+      showReport(d);
+      return true;
+    } catch (err) {
+      console.error('Report payload error:', err);
+      return false;
+    }
+  }
+
+  $('makeBtn').addEventListener('click', generate);
+
+  $('resetBtn').addEventListener('click', () => {
+    ['reportNo', 'client', 'project', 'appraisers', 'date'].forEach(id => { $(id).value = ''; });
+    $('qrcode').innerHTML = '<span class="hint">填写报告信息后，点击“生成二维码”</span>';
+    $('url').textContent = '生成后显示报告查询网址';
+    $('downloadBtn').disabled = true;
+    $('copyBtn').disabled = true;
+    qr = null;
+    currentUrl = '';
+    $('status').textContent = '已清空，可以填写下一份报告。';
+  });
+
+  $('downloadBtn').addEventListener('click', () => {
+    if (!qr) return;
+    const id = $('reportNo').value.trim().replace(/[\\/:*?"<>|]/g, '_').slice(0, 50) || 'report';
+    qr.download({ name: '报告二维码_' + id + '_透明背景', extension: 'png' });
+  });
+
+  $('copyBtn').addEventListener('click', async () => {
+    if (!currentUrl) return;
+    try {
+      await navigator.clipboard.writeText(currentUrl);
+      $('status').textContent = '报告查询网址已复制，可以发送给查询人。';
+    } catch (err) {
+      $('status').textContent = '浏览器未允许自动复制，请手动复制上方显示的网址。';
+    }
+  });
+
+  loadReport();
+})();
+</script></body></html>
