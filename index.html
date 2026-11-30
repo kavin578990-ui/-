@@ -40,7 +40,7 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
 <aside class="panel qr-panel" id="qrSection"><h2>本报告专属二维码</h2><div class="qr-stage"><div id="qrcode"><span class="hint">填写报告信息后，点击“生成二维码”</span></div></div>
 <div id="status" class="status">二维码将采用深蓝色方块点阵，下载文件为透明背景 PNG。</div><div id="url" class="url">生成后显示报告查询网址</div>
 <div class="qr-actions"><button class="btn dark" id="downloadBtn" type="button" disabled>下载透明背景 PNG</button><button class="btn secondary" id="copyBtn" type="button" disabled>复制查询网址</button></div><p class="hint">PNG 文件为透明底色，可直接放入报告、Word 或其他排版文件。</p></aside></main>
-<section class="scan-wrap" id="scanView"><div class="scan-card"><h2>您查询的报告真实有效</h2><p class="sub">请核对以下信息</p><table class="info"><tr><td>报告编号</td><td id="viewNo"></td></tr><tr><td>估价委托人</td><td id="viewClient"></td></tr><tr><td>项目名称</td><td id="viewProject"></td></tr><tr><td>估价师</td><td id="viewAppraisers"></td></tr><tr><td>出具日期</td><td id="viewDate"></td></tr></table></div></section>
+<section class="scan-wrap" id="scanView"><div class="scan-card"><h2>您查询的报告已完成备案，真实有效</h2><p class="sub">请核对以下信息</p><table class="info"><tr><td>报告编号</td><td id="viewNo"></td></tr><tr><td>估价委托人</td><td id="viewClient"></td></tr><tr><td>项目名称</td><td id="viewProject"></td></tr><tr><td>估价师</td><td id="viewAppraisers"></td></tr><tr><td>出具日期</td><td id="viewDate"></td></tr></table></div></section>
 <div class="notice" id="publicNotice"><b>公开访问提示：</b>本系统为 GitHub Pages 纯静态版，不使用数据库或后台服务。报告信息会编码在二维码网址中，任何获得该网址或二维码的人都可以查看信息。请勿填写身份证号、联系方式、未公开客户资料等敏感信息。</div><footer class="footer" id="footerText">报告二维码生成与查询系统 · GitHub Pages 静态版</footer>
 <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script><script>
 (()=> {
