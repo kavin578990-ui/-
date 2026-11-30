@@ -18,7 +18,7 @@
 <aside class="panel qr-panel" id="qrSection"><h2>本报告专属二维码</h2><div class="qr-stage"><div id="qrcode"><span class="hint">填写报告信息后，点击“生成二维码”</span></div></div>
 <div id="status" class="status">二维码将采用深蓝色方块点阵，下载文件为透明背景 PNG。</div><div id="url" class="url">生成后显示报告查询网址</div>
 <div class="qr-actions"><button class="btn dark" id="downloadBtn" type="button" disabled>下载透明背景 PNG</button><button class="btn secondary" id="copyBtn" type="button" disabled>复制查询网址</button></div><p class="hint">PNG 文件为透明底色，可直接放入报告、Word 或其他排版文件。</p></aside></main>
-<section class="scan-wrap" id="scanView"><div class="scan-card"><h2>报告信息查询</h2><p class="sub">请核对以下信息与您收到的报告是否一致</p><table class="info"><tr><td>报告编号</td><td id="viewNo"></td></tr><tr><td>委托人</td><td id="viewClient"></td></tr><tr><td>项目名称</td><td id="viewProject"></td></tr><tr><td>估价师 / 经办人</td><td id="viewAppraisers"></td></tr><tr><td>报告出具日期</td><td id="viewDate"></td></tr></table><div class="scan-note">说明：本页面仅展示提交者填写的报告信息，不构成报告备案、真伪鉴定或法律效力核验。请结合纸质报告及机构正式渠道核实。</div><button class="btn secondary back" id="backBtn" type="button">返回二维码生成首页</button></div></section>
+<section class="scan-wrap" id="scanView"><div class="scan-card"><h2>报告信息查询</h2><p class="sub">请核对以下信息与您收到的报告是否一致</p><table class="info"><tr><td>报告编号</td><td id="viewNo"></td></tr><tr><td>委托人</td><td id="viewClient"></td></tr><tr><td>项目名称</td><td id="viewProject"></td></tr><tr><td>估价师 / 经办人</td><td id="viewAppraisers"></td></tr><tr><td>报告出具日期</td><td id="viewDate"></td></tr></table></div></section>
 <div class="notice" id="publicNotice"><b>公开访问提示：</b>本系统为 GitHub Pages 纯静态版，不使用数据库或后台服务。报告信息会编码在二维码网址中，任何获得该网址或二维码的人都可以查看信息。请勿填写身份证号、联系方式、未公开客户资料等敏感信息。</div><footer class="footer">报告二维码生成与查询系统 · GitHub Pages 静态版</footer>
 <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script><script>
 (()=>{const $=id=>document.getElementById(id);let qr=null,currentUrl='';
@@ -32,5 +32,5 @@ function loadHash(){const m=location.hash.match(/^#r=(.+)$/);if(!m)return false;
 $('makeBtn').addEventListener('click',generate);$('resetBtn').addEventListener('click',()=>{['reportNo','client','project','appraisers','date'].forEach(id=>$(id).value='');$('qrcode').innerHTML='<span class="hint">填写报告信息后，点击“生成二维码”</span>';$('url').textContent='生成后显示报告查询网址';$('downloadBtn').disabled=true;$('copyBtn').disabled=true;qr=null;currentUrl='';$('status').textContent='已清空，可以填写下一份报告。'});
 $('downloadBtn').addEventListener('click',()=>{if(!qr)return;const id=$('reportNo').value.trim().replace(/[\\/:*?"<>|]/g,'_').slice(0,50)||'report';qr.download({name:'报告二维码_'+id+'_透明背景',extension:'png'})});
 $('copyBtn').addEventListener('click',async()=>{if(!currentUrl)return;try{await navigator.clipboard.writeText(currentUrl);$('status').textContent='报告查询网址已复制，可以发送给查询人。'}catch(e){$('status').textContent='浏览器未允许自动复制，请手动复制上方显示的网址。'}});
-$('backBtn').addEventListener('click',()=>{location.hash='';document.body.classList.remove('scan-view')});if(!loadHash()&&location.hash)history.replaceState(null,'',location.pathname+location.search);
+if(!loadHash()&&location.hash)history.replaceState(null,'',location.pathname+location.search);
 })();</script></body></html>
