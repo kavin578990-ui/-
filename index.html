@@ -31,16 +31,17 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
 <header class="top"><div class="top-inner"><h1>陕西德勤房地产资产评估有限公司</h1><p id="topSubtitle">报告二维码生成与查询系统 · 公开查询版</p></div></header>
 <main class="wrap" id="editor"><section class="panel"><h2>报告信息填写</h2>
 <div class="field"><label for="reportNo">报告编号 *</label><input id="reportNo" maxlength="160" placeholder="请输入报告编号"></div>
-<div class="field"><label for="client">委托人 *</label><input id="client" maxlength="200" placeholder="请输入估价委托人 / 委托单位"></div>
+<div class="field"><label for="client">委托方 *</label><input id="client" maxlength="200" placeholder="请输入委托方"></div>
 <div class="field"><label for="project">项目名称 *</label><input id="project" maxlength="260" placeholder="请输入项目名称"></div>
-<div class="field"><label for="appraisers">估价师 / 经办人</label><input id="appraisers" maxlength="160" placeholder="请输入估价师或经办人（选填）"></div>
-<div class="field"><label for="date">报告出具日期 *</label><input id="date" type="date"></div>
+<div class="field"><label for="appraisers">估价师</label><input id="appraisers" maxlength="160" placeholder="请输入估价师（选填）"></div>
+<div class="field"><label for="totalValue">评估总值</label><input id="totalValue" maxlength="200" placeholder="请输入评估总值（选填）"></div>
+<div class="field"><label for="date">价值时点 *</label><input id="date" type="date"></div>
 <div class="actions"><button class="btn primary" id="makeBtn" type="button">生成二维码</button><button class="btn secondary" id="resetBtn" type="button">清空重填</button></div>
 <p class="hint">填写信息后点击“生成二维码”。系统会生成一个可公开访问的报告查询链接，二维码扫码后直接展示本次填写的报告信息，无需再将每份报告 HTML 单独上传到 GitHub。</p></section>
 <aside class="panel qr-panel" id="qrSection"><h2>本报告专属二维码</h2><div class="qr-stage"><div id="qrcode"><span class="hint">填写报告信息后，点击“生成二维码”</span></div></div>
 <div id="status" class="status">二维码将采用深蓝色方块点阵，下载文件为透明背景 PNG。</div><div id="url" class="url">生成后显示报告查询网址</div>
 <div class="qr-actions"><button class="btn dark" id="downloadBtn" type="button" disabled>下载透明背景 PNG</button><button class="btn secondary" id="copyBtn" type="button" disabled>复制查询网址</button></div><p class="hint">PNG 文件为透明底色，可直接放入报告、Word 或其他排版文件。</p></aside></main>
-<section class="scan-wrap" id="scanView"><div class="scan-card"><h2>您查询的报告已完成备案，真实有效</h2><p class="sub">请核对以下信息</p><table class="info"><tr><td>报告编号</td><td id="viewNo"></td></tr><tr><td>估价委托人</td><td id="viewClient"></td></tr><tr><td>项目名称</td><td id="viewProject"></td></tr><tr><td>估价师</td><td id="viewAppraisers"></td></tr><tr><td>出具日期</td><td id="viewDate"></td></tr></table></div></section>
+<section class="scan-wrap" id="scanView"><div class="scan-card"><h2>您查询的报告已完成备案，真实有效</h2><p class="sub">请核对以下信息</p><table class="info"><tr><td>报告编号</td><td id="viewNo"></td></tr><tr><td>委托方</td><td id="viewClient"></td></tr><tr><td>项目名称</td><td id="viewProject"></td></tr><tr><td>估价师</td><td id="viewAppraisers"></td></tr><tr><td>评估总值</td><td id="viewTotalValue"></td></tr><tr><td>价值时点</td><td id="viewDate"></td></tr></table></div></section>
 <div class="notice" id="publicNotice"><b>公开访问提示：</b>本系统为 GitHub Pages 纯静态版，不使用数据库或后台服务。报告信息会编码在二维码网址中，任何获得该网址或二维码的人都可以查看信息。请勿填写身份证号、联系方式、未公开客户资料等敏感信息。</div><footer class="footer" id="footerText">报告二维码生成与查询系统 · GitHub Pages 静态版</footer>
 <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script><script>
 (()=> {
@@ -69,27 +70,28 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
       client: $('client').value.trim(),
       project: $('project').value.trim(),
       appraisers: $('appraisers').value.trim(),
+      totalValue: $('totalValue').value.trim(),
       date: $('date').value
     };
   }
 
-  // v3 使用紧凑数组 JSON + Base64URL，避免中文被转成大量 %E 字符。
-  // URL 放在查询参数中，微信扫码打开后可稳定读取。
+  // v4 使用更短的“制表符拼接 + Base64URL”编码，尽量降低二维码点阵密度。
   function makeLink(d) {
-    const compact = JSON.stringify([
+    const compact = [
       d.no,
       d.client,
       d.project,
       d.appraisers || '',
+      d.totalValue || '',
       d.date
-    ]);
-    return location.origin + location.pathname + '?r=v3.' + encodePayload(compact);
+    ].join('\t');
+    return location.origin + location.pathname + '?r=4.' + encodePayload(compact);
   }
 
   function generate() {
     const d = readForm();
     if (!d.no || !d.client || !d.project || !d.date) {
-      $('status').textContent = '请填写报告编号、委托人、项目名称和报告出具日期后再生成二维码。';
+      $('status').textContent = '请填写报告编号、委托方、项目名称和价值时点后再生成二维码。';
       return;
     }
     if (typeof QRCodeStyling === 'undefined') {
@@ -106,7 +108,7 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
         height: 1024,
         type: 'canvas',
         data: currentUrl,
-        margin: 64,
+        margin: 96,
         qrOptions: { errorCorrectionLevel: 'L' },
         dotsOptions: { color: '#1d2b50', type: 'square' },
         cornersSquareOptions: { color: '#1d2b50', type: 'square' },
@@ -116,7 +118,7 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
       qr.append($('qrcode'));
       $('downloadBtn').disabled = false;
       $('copyBtn').disabled = false;
-      $('status').textContent = '二维码已生成。已采用精简数据编码以减少点阵，PNG 为 1024 × 1024 像素、透明背景。请先用微信测试扫码。';
+      $('status').textContent = '二维码已生成。已进一步压缩编码并增加留白，以尽量减少点阵密集度；PNG 为透明背景。请先用微信测试扫码。';
     } catch (err) {
       qr = null;
       $('downloadBtn').disabled = true;
@@ -132,6 +134,7 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
     $('viewClient').textContent = d.client || '—';
     $('viewProject').textContent = d.project || '—';
     $('viewAppraisers').textContent = d.appraisers || '—';
+    $('viewTotalValue').textContent = d.totalValue || '—';
     $('viewDate').textContent = d.date || '—';
     $('topSubtitle').textContent = '报告真伪查询（请确认以下信息与您收到的报告一致）';
     $('footerText').textContent = '本页面为信息展示模拟页';
@@ -140,7 +143,20 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
   function parseReportPayload(raw) {
     if (!raw) return null;
 
-    // v3：紧凑数组格式 [报告编号, 委托人, 项目名称, 估价师, 日期]
+    // v4：制表符拼接格式 [报告编号, 委托方, 项目名称, 估价师, 评估总值, 价值时点]
+    if (raw.startsWith('4.')) {
+      const values = decodePayload(raw.slice(2)).split('\t');
+      return {
+        no: values[0] || '',
+        client: values[1] || '',
+        project: values[2] || '',
+        appraisers: values[3] || '',
+        totalValue: values[4] || '',
+        date: values[5] || ''
+      };
+    }
+
+    // 兼容上一版 v3：紧凑数组 JSON
     if (raw.startsWith('v3.')) {
       const values = JSON.parse(decodePayload(raw.slice(3)));
       if (!Array.isArray(values)) return null;
@@ -149,11 +165,12 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
         client: values[1] || '',
         project: values[2] || '',
         appraisers: values[3] || '',
-        date: values[4] || ''
+        totalValue: values[4] || '',
+        date: values[5] || ''
       };
     }
 
-    // 兼容上一版 v2 查询参数格式。
+    // 兼容 v2 查询参数格式。
     if (raw.startsWith('v2~')) {
       const a = raw.split('~').slice(1).map(v => {
         try { return decodeURIComponent(v); } catch (_) { return v; }
@@ -163,17 +180,34 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
         client: a[1] || '',
         project: a[2] || '',
         appraisers: a[3] || '',
-        date: a[4] || ''
+        totalValue: a[4] || '',
+        date: a[5] || ''
       };
     }
 
-    // 兼容最初版本的 #r=Base64(JSON) 二维码。
+    // 兼容最初版本的 Base64(JSON) 二维码。
     const d = JSON.parse(decodePayload(raw));
-    return d && typeof d === 'object' ? d : null;
+    if (Array.isArray(d)) {
+      return {
+        no: d[0] || '',
+        client: d[1] || '',
+        project: d[2] || '',
+        appraisers: d[3] || '',
+        totalValue: d[4] || '',
+        date: d[5] || ''
+      };
+    }
+    return d && typeof d === 'object' ? {
+      no: d.no || '',
+      client: d.client || '',
+      project: d.project || '',
+      appraisers: d.appraisers || '',
+      totalValue: d.totalValue || '',
+      date: d.date || ''
+    } : null;
   }
 
   function getReportToken() {
-    // 不依赖 URLSearchParams，兼容部分微信内置浏览器。
     const queryMatch = location.search.match(/[?&]r=([^&]*)/);
     if (queryMatch) {
       try { return decodeURIComponent(queryMatch[1].replace(/\+/g, '%20')); }
@@ -204,7 +238,7 @@ body.scan-view .footer{font-size:16px;padding:38px 20px 55px;color:#999}
   $('makeBtn').addEventListener('click', generate);
 
   $('resetBtn').addEventListener('click', () => {
-    ['reportNo', 'client', 'project', 'appraisers', 'date'].forEach(id => { $(id).value = ''; });
+    ['reportNo', 'client', 'project', 'appraisers', 'totalValue', 'date'].forEach(id => { $(id).value = ''; });
     $('qrcode').innerHTML = '<span class="hint">填写报告信息后，点击“生成二维码”</span>';
     $('url').textContent = '生成后显示报告查询网址';
     $('downloadBtn').disabled = true;
